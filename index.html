@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>FV Font Maker</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#323232;color:#ddd;font:12px Tahoma,Arial,sans-serif;overflow:hidden}
+button,input,select,textarea{font:12px Tahoma,Arial,sans-serif}
+button{background:#4a4a4a;color:#eee;border:1px solid #666;border-radius:3px;padding:4px 8px;cursor:pointer}
+button:hover{background:#5a5a5a} button.pri{background:#2d6cdf;border-color:#2d6cdf}
+input[type=text],input[type=number],textarea{background:#242424;color:#eee;border:1px solid #666;border-radius:3px;padding:3px}
+#top{padding:6px;border-bottom:1px solid #222;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#top label{display:flex;align-items:center;gap:3px}
+#top input[type=number]{width:62px}
+#tabs{display:flex;gap:2px;padding:4px 6px 0 6px;border-bottom:1px solid #222}
+.tab{padding:5px 12px;background:#3d3d3d;border:1px solid #555;border-bottom:none;border-radius:3px 3px 0 0;cursor:pointer}
+.tab.on{background:#2d6cdf;color:#fff}
+#status{padding:6px 10px;background:#1c2a3a;border-bottom:2px solid #2d6cdf;min-height:34px;font-size:14px;font-weight:bold;direction:rtl;text-align:right;user-select:text;-webkit-user-select:text;word-break:break-all}
+#glyphs{display:flex;height:calc(100vh - 172px)}
+#grid{flex:1;overflow:auto;padding:6px;display:flex;flex-wrap:wrap;align-content:flex-start;gap:4px}
+.cell{width:62px;height:78px;background:#262626;border:1px solid #555;border-radius:3px;position:relative;cursor:pointer}
+.cell.on{border-color:#4aa3ff;box-shadow:0 0 0 2px #4aa3ff}
+.cell.full{background:#1f3a1f}
+.cell svg{position:absolute;left:0;top:0;width:60px;height:56px}
+.cell .lb{position:absolute;left:0;right:0;bottom:0;text-align:center;font-size:15px;height:22px;line-height:22px;color:#fff;background:#1a1a1a;border-radius:0 0 3px 3px}
+.cell .fm{position:absolute;right:2px;top:1px;font-size:9px;color:#9bd}
+#side{width:250px;border-left:1px solid #222;padding:8px;overflow:auto;direction:rtl;text-align:right}
+#side button{display:block;width:100%;margin:5px 0}
+#side input{width:70px}
+#test{padding:8px;display:none;height:calc(100vh - 172px);overflow:auto}
+#ta{width:100%;height:150px;direction:auto;font-size:15px}
+#sample{margin-top:8px;border:1px solid #555;background:#fff;color:#000;padding:10px;min-height:200px;white-space:pre-wrap;unicode-bidi:plaintext;line-height:1.5}
+.row{display:flex;gap:6px;align-items:center;margin:6px 0;flex-wrap:wrap}
+.hint{color:#aaa;font-size:11px}
+</style></head><body>
+<div id="top">
+  <label>اسم الخط <input type="text" id="fname" value="My Font" style="width:130px"></label>
+  <label title="ارتفاع الحرف المرجعي بالـ pt (من التحديد)">الارتفاع <input type="number" id="capPt" step="0.1"></label>
+  <label title="مكان خط الأساس">الأساس <input type="number" id="baseY" step="0.1"></label>
+  <label>هامش <input type="number" id="bear" step="1"></label>
+  <label title="هامش جهة الوصل في أشكال أول ووسط وآخر">وصل <input type="number" id="joinb" step="1"></label>
+  <label>مسافة <input type="number" id="spaceAdv" step="10"></label>
+  <button id="bRef" class="pri">اضبط من التحديد (حرف الألف أو A)</button>
+  <button id="bImport" class="pri">استيراد خط (TTF OTF WOFF TTC)</button><input type="file" id="fileIn" accept=".ttf,.otf,.ttc,.otc,.woff" style="display:none"><label class="hint"><input type="checkbox" id="impClear" checked style="width:auto">امسح الحالي</label>
+  <button id="bSave">حفظ المشروع</button><button id="bLoad">فتح مشروع</button>
+  <button id="bExport" class="pri">صدّر الخط OTF</button>
+  <button id="bPing">فحص الاتصال</button>
+</div>
+<div id="status">جاهز</div>
+<div id="tabs">
+  <div class="tab on" data-t="en">English</div><div class="tab" data-t="ar">عربي</div><div class="tab" data-t="num">أرقام وعلامات</div><div class="tab" data-t="lig">لا (ربط)</div><div class="tab" data-t="test">شاشة التجربة</div>
+</div>
+<div id="glyphs">
+  <div id="grid"></div>
+  <div id="side">
+    <div id="sinfo" style="font-size:16px;margin-bottom:6px">اختار خانة</div>
+    <button id="bEdit" class="pri">افتح الحرف في Illustrator للتعديل</button>
+    <button id="bSaveBack" class="pri">احفظ التعديل في الخط</button>
+    <button id="bAssign">حط التحديد في الخانة (رسم جديد)</button>
+    <button id="bBatch">وزّع التحديد بالترتيب من الخانة دي</button>
+    <label class="hint"><input type="checkbox" id="rtlOrder" style="width:auto"> الترتيب من اليمين لليسار</label>
+    <button id="bClear">امسح الخانة</button>
+    <div class="row"><span>هامش شمال</span><input type="number" id="slsb"></div>
+    <div class="row"><span>هامش يمين</span><input type="number" id="srsb"></div>
+    <div class="hint">الهوامش بوحدات الخط (من 1000). سيبها فاضية للافتراضي.</div>
+    <div class="hint" style="margin-top:10px">تعديل حرف: دوس مرتين على الخانة (أو "افتح الحرف")، عدّل الرسم بأدوات Illustrator من غير ما تغيّر الخطين الإرشاديين (الأساس والارتفاع) ولا تكبّر الشكل، وبعدها "احفظ التعديل". الخانات الخضرا فيها رسم.<br><br>1) حوّل الحروف Outline وكل حرف يكون مجموعة واحدة.<br>2) حدد الحرف المرجعي واضغط "اضبط من التحديد".<br>3) حدد حرف واحد واضغط "حط التحديد"، أو حدد كذا حرف ووزعهم بالترتيب.</div>
+  </div>
+</div>
+<div id="test">
+  <div class="row">
+    <button id="tNormal" class="pri">عادي</button><button id="tLower">small</button><button id="tUpper">CAPITAL</button>
+    <label>الحجم <input type="range" id="tSize" min="16" max="200" value="60"></label>
+    <span class="hint" id="tMissing"></span>
+  </div>
+  <textarea id="ta">Hello World ABC abc 0123
+بسم الله الرحمن الرحيم
+لا إله إلا الله
+</textarea>
+  <div id="sample"></div>
+</div>
+<script src="js/fontbuilder.js"></script>
+<script src="js/fontreader.js"></script>
+<script src="js/model.js"></script>
+<script src="js/app.js"></script>
+</body></html>
