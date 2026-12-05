@@ -1,0 +1,5 @@
+FV Font Maker v1.4 (Illustrator CC 2015.2+, Windows)
+1) Rename this file from _zip.txt to .zip, right-click, Extract All.
+2) Open PowerShell inside the extracted FVFontMaker folder and run:
+$n='FV-FontMaker'; $m=Get-ChildItem -Recurse -Filter manifest.xml | Where-Object { $_.Directory.Name -eq 'CSXS' } | Select-Object -First 1; $src=$m.Directory.Parent.FullName; $d="$env:APPDATA\Adobe\CEP\extensions\$n"; if(Test-Path $d){Remove-Item $d -Recurse -Force}; Copy-Item $src $d -Recurse; 5..13 | ForEach-Object { $k="HKCU:\Software\Adobe\CSXS.$_"; New-Item $k -Force | Out-Null; Set-ItemProperty $k PlayerDebugMode '1' }; Get-ChildItem -Recurse $d | Select-Object -ExpandProperty FullName
+3) Restart Illustrator. Menu: Window > Extensions > FV Font Maker.
